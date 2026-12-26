@@ -5,272 +5,410 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PFT & CPET Report System V14</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        input[type="checkbox"]:checked + span {
-            color: #4f46e5;
-            font-weight: 700;
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
-        /* 隱藏滾動條但保持功能 */
+        .font-mono-report {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        input[type="checkbox"]:checked + span,
+        input[type="radio"]:checked + span {
+            color: #4338ca;
+            font-weight: 600;
+        }
+        /* 精緻捲軸 */
         .custom-scrollbar::-webkit-scrollbar {
             width: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f5f9; 
+            background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1; 
-            border-radius: 3px;
+            background: #cbd5e1;
+            border-radius: 9999px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8; 
+            background: #94a3b8;
+        }
+        /* 移除數字輸入框上下預設微調箭頭，畫面更乾淨 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
         }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen pb-10 font-sans text-slate-800">
-    <div class="max-w-[1400px] mx-auto mt-6 bg-white shadow-2xl rounded-2xl overflow-hidden border border-slate-200">
-        <div class="bg-slate-900 p-5 text-white flex justify-between items-center">
-            <div>
-                <h1 class="text-xl font-bold tracking-tight text-indigo-400">PFT & CPET Report System V14</h1>
-                <p class="text-xs text-slate-400 font-medium">Detailed BP Response Options / Free-text Termination Reason</p>
-            </div>
-        </div>
+<body class="bg-slate-100/80 min-h-screen text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700">
 
-        <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 space-y-5 h-[880px] overflow-y-auto pr-2 custom-scrollbar">
-                
-                <section class="p-4 bg-blue-50 rounded-xl border border-blue-100 shadow-sm">
-                    <h2 class="text-sm font-bold text-blue-800 mb-3 border-b border-blue-200 pb-1 text-center">A: Pulmonary Function Test</h2>
-                    <div class="space-y-3">
-                        <label class="text-xs font-bold text-slate-600 block">PFT 結果判定</label>
-                        <select id="pftStatus" class="w-full p-2 border rounded text-sm bg-white outline-blue-500">
-                            <option value="normal results">normal results</option>
-                            <option value="at low flow rate (PEF<60%)">at low flow rate (PEF<60%)</option>
-                            <option value="mild obstructive impairment(if FEV1/FVC<70%)">mild obstructive impairment(if FEV1/FVC<70%)</option>
-                            <option value="mild restrictive impairment(<80% norm)">mild restrictive impairment(<80% norm)</option>
-                        </select>
-                        <div class="grid grid-cols-2 gap-3">
-                            <label class="text-xs font-bold text-slate-600 uppercase">FEV1/FVC (%)
-                                <input id="fevfvc" type="number" step="0.1" class="w-full mt-1 p-2 border rounded text-base">
-                            </label>
-                            <label class="text-xs font-bold text-slate-600 uppercase">FVC (% pred.)
-                                <input id="fvc_pred" type="number" step="0.1" class="w-full mt-1 p-2 border rounded text-base">
-                            </label>
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+        <div class="max-w-[1440px] mx-auto px-6 py-4 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-bold tracking-tight text-white">PFT & CPET Report System</h1>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">V14</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Cardiopulmonary Exercise Testing · Integrated Clinical Report Generator</p>
+                </div>
+            </div>
+            <button onclick="resetForm()" class="text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-lg border border-slate-700 transition-colors">
+                Reset Form
+            </button>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 左側：表單輸入區 -->
+            <div class="lg:col-span-5 space-y-5 lg:h-[calc(100vh-118px)] lg:overflow-y-auto pr-1 custom-scrollbar">
+
+                <!-- A: Pulmonary Function Test -->
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-blue-50 to-slate-50 border-b border-slate-100 flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        <h2 class="text-sm font-bold text-slate-800 tracking-wide">A. Pulmonary Function Test (PFT)</h2>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600 block mb-1.5">PFT 結果判定</label>
+                            <select id="pftStatus" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50/70 hover:bg-white focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
+                                <option value="normal results">normal results</option>
+                                <option value="at low flow rate (PEF<60%)">at low flow rate (PEF<60%)</option>
+                                <option value="mild obstructive impairment(if FEV1/FVC<70%)">mild obstructive impairment (if FEV1/FVC<70%)</option>
+                                <option value="mild restrictive impairment(<80% norm)">mild restrictive impairment (<80% norm)</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">FEV1/FVC (%)</label>
+                                <input id="fevfvc" type="number" step="0.1" placeholder="e.g. 78" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">FVC (% pred.)</label>
+                                <input id="fvc_pred" type="number" step="0.1" placeholder="e.g. 92" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-blue-700 uppercase tracking-wider block mb-1">FEV1 (L)</label>
+                                <input id="fev1" type="number" step="0.01" placeholder="e.g. 2.5" class="w-full px-3 py-2 border border-blue-200 rounded-xl text-sm font-semibold bg-blue-50/40 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
+                            </div>
                         </div>
                     </div>
                 </section>
 
-                <section class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                    <h2 class="text-sm font-bold text-slate-700 mb-3 border-b pb-1 text-center">B: CPTX - 基礎數據</h2>
-                    <div class="grid grid-cols-3 gap-3 mb-4">
-                        <label class="text-xs font-bold text-slate-500">年齡 <input id="age" type="number" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="text-xs font-bold text-slate-500">Rest HR <input id="restHR" type="number" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="text-xs font-bold text-slate-500">Peak HR <input id="peakHR" type="number" class="w-full p-2 border rounded mt-1 text-base"></label>
+                <!-- B: CPTX - 基礎數據 -->
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-slate-100/80 to-slate-50 border-b border-slate-100 flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                        <h2 class="text-sm font-bold text-slate-800 tracking-wide">B. CPTX — 基礎數據</h2>
                     </div>
-                    <div class="grid grid-cols-2 gap-3 mb-4">
-                        <label class="text-xs font-bold text-slate-500">Peak VO2 (ml/kg) <input id="peakVO2_ml" type="number" step="0.1" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="text-xs font-bold text-slate-500">Peak VO2 (L/min) <input id="peakVO2_L" type="number" step="0.1" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="text-xs font-bold text-slate-500">Pred. VO2 (L/min) <input id="predVO2_L" type="number" step="0.1" class="w-full p-2 border rounded mt-1 col-span-2 text-base"></label>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3 text-xs">
-                        <label class="font-bold text-slate-500">VE max <input id="veMax" type="number" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="font-bold text-slate-500">FEV1 (L) <input id="fev1" type="number" step="0.1" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="font-bold text-slate-500">OUES <input id="oues" type="number" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="font-bold text-slate-500">VE/VCO2 slope <input id="vevco2" type="number" step="0.1" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="font-bold text-slate-500">O2 pulse <input id="o2p" type="number" step="0.1" class="w-full p-2 border rounded mt-1 text-base"></label>
-                        <label class="font-bold text-slate-500">Pred. O2 pulse <input id="predO2p" type="number" step="0.1" class="w-full p-2 border rounded mt-1 text-base"></label>
+                    <div class="p-5 space-y-4">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">年齡 (Age)</label>
+                                <input id="age" type="number" placeholder="yrs" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Rest HR</label>
+                                <input id="restHR" type="number" placeholder="bpm" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Peak HR</label>
+                                <input id="peakHR" type="number" placeholder="bpm" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Peak VO2 (ml/kg)</label>
+                                <input id="peakVO2_ml" type="number" step="0.1" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Peak VO2 (L/min)</label>
+                                <input id="peakVO2_L" type="number" step="0.1" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Pred. VO2 (L/min)</label>
+                                <input id="predVO2_L" type="number" step="0.1" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">VE max</label>
+                                <input id="veMax" type="number" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">OUES</label>
+                                <input id="oues" type="number" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">VE/VCO2 slope</label>
+                                <input id="vevco2" type="number" step="0.1" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                            <div class="col-span-1 sm:col-span-1.5">
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">O2 pulse</label>
+                                <input id="o2p" type="number" step="0.1" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                            <div class="col-span-1 sm:col-span-1.5">
+                                <label class="text-[11px] font-semibold text-slate-500 block mb-1">Pred. O2 pulse</label>
+                                <input id="predO2p" type="number" step="0.1" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                            </div>
+                        </div>
                     </div>
                 </section>
 
-                <section class="p-4 bg-indigo-50 rounded-xl border border-indigo-100 space-y-4">
-                    <h2 class="text-sm font-bold text-indigo-700 border-b pb-1 text-center uppercase tracking-widest">B: CPTX - Qualitative Analysis</h2>
-                    
-                    <div class="bg-white p-3 rounded-lg border border-indigo-200">
-                        <label class="text-xs font-bold text-indigo-800 block mb-2 uppercase">5. EKG 心電圖表現</label>
-                        <select id="ekgStatus" class="w-full p-2 border rounded text-xs bg-slate-50 outline-indigo-500 mb-2" onchange="toggleEKGOther()">
-                            <option value="no significant arrythmia or ST-T change during examination">no significant arrythmia or ST-T change during examination</option>
-                            <option value="occasional VPCs and APCs noted during exercise">occasional VPCs and APCs noted during exercise</option>
-                            <option value="OTHER">其他 (自由填寫)</option>
-                        </select>
-                        <input id="ekgOtherText" type="text" placeholder="請手寫 EKG 描述..." class="hidden w-full p-2 border-2 border-orange-300 rounded text-xs bg-orange-50 animate-pulse">
+                <!-- B: CPTX - Qualitative Analysis -->
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-50 to-slate-50 border-b border-slate-100 flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                        <h2 class="text-sm font-bold text-slate-800 tracking-wide">B. CPTX — Qualitative Analysis</h2>
                     </div>
+                    <div class="p-5 space-y-4">
 
-                    <div class="bg-white p-3 rounded-lg border border-indigo-200">
-                        <label class="text-xs font-bold text-indigo-800 block mb-2 uppercase">6. HR Response / CI</label>
-                        <select id="hrResponseSelect" class="w-full p-2 border rounded text-xs bg-slate-50 outline-indigo-500">
-                            <option value="chronotropic incompetence was noted">chronotropic incompetence was noted</option>
-                            <option value="Steep HR vs VO2 response was noted">Steep HR vs VO2 response was noted</option>
-                            <option value="">(None / Empty)</option>
-                        </select>
-                    </div>
+                        <!-- 5. EKG -->
+                        <div>
+                            <label class="text-xs font-semibold text-indigo-800 block mb-1.5">5. EKG 心電圖表現</label>
+                            <select id="ekgStatus" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all" onchange="toggleEKGOther()">
+                                <option value="no significant arrythmia or ST-T change during examination">no significant arrythmia or ST-T change during examination</option>
+                                <option value="occasional VPCs and APCs noted during exercise">occasional VPCs and APCs noted during exercise</option>
+                                <option value="OTHER">其他 (自由填寫)</option>
+                            </select>
+                            <input id="ekgOtherText" type="text" placeholder="請輸入自訂 EKG 描述..." class="hidden mt-2 w-full px-3 py-2 border border-amber-300 rounded-xl text-xs bg-amber-50 focus:bg-white focus:border-amber-500 outline-none">
+                        </div>
 
-                    <div class="grid grid-cols-1 gap-4">
-                        <div class="p-3 bg-white rounded border border-slate-200">
-                            <p class="text-[10px] font-bold text-slate-500 mb-2 uppercase">10. 終止原因</p>
-                            <div class="grid grid-cols-2 gap-2 text-[10px] mb-3">
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" name="termReason" value="dyspnea"> dyspnea</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" name="termReason" value="leg fatigue"> leg fatigue</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" name="termReason" value="R reached"> R reached</label>
-                                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" name="termReason" value="BP drop"> BP drop</label>
-                                <label class="flex items-center gap-1 cursor-pointer col-span-2 border-t pt-2 mt-1">
-                                    <input type="checkbox" name="termReason" value="OTHER" onchange="toggleTermOther()"> 
-                                    <span class="ml-1 text-orange-600 font-bold">Other (自定義)</span>
+                        <!-- 6. HR Response / CI -->
+                        <div>
+                            <label class="text-xs font-semibold text-indigo-800 block mb-1.5">6. HR Response / CI</label>
+                            <select id="hrResponseSelect" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all">
+                                <option value="chronotropic incompetence was noted">chronotropic incompetence was noted</option>
+                                <option value="Steep HR vs VO2 response was noted">Steep HR vs VO2 response was noted</option>
+                                <option value="">(None / Empty)</option>
+                            </select>
+                        </div>
+
+                        <!-- 10. 終止原因 -->
+                        <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/70">
+                            <p class="text-xs font-semibold text-slate-700 mb-2.5">10. 終止原因 (Termination Reason)</p>
+                            <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                                <label class="flex items-center gap-2 cursor-pointer p-1.5 rounded-lg hover:bg-white transition-colors">
+                                    <input type="checkbox" name="termReason" value="dyspnea" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    <span>dyspnea</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer p-1.5 rounded-lg hover:bg-white transition-colors">
+                                    <input type="checkbox" name="termReason" value="leg fatigue" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    <span>leg fatigue</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer p-1.5 rounded-lg hover:bg-white transition-colors">
+                                    <input type="checkbox" name="termReason" value="R reached" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    <span>R reached</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer p-1.5 rounded-lg hover:bg-white transition-colors">
+                                    <input type="checkbox" name="termReason" value="BP drop" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    <span>BP drop</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer col-span-2 p-1.5 rounded-lg hover:bg-white border-t border-slate-200/60 pt-2 mt-0.5 transition-colors">
+                                    <input type="checkbox" name="termReason" value="OTHER" onchange="toggleTermOther()" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500">
+                                    <span class="text-amber-700 font-semibold">Other (自定義)</span>
                                 </label>
                             </div>
-                            <input id="termOtherText" type="text" placeholder="輸入其他終止原因..." class="hidden w-full mb-3 p-1.5 border-2 border-orange-300 rounded text-[11px] bg-orange-50">
-                            
-                            <select id="termResult" class="w-full p-1.5 border rounded text-[11px] bg-slate-50">
+                            <input id="termOtherText" type="text" placeholder="輸入其他終止原因..." class="hidden w-full mb-2.5 px-3 py-2 border border-amber-300 rounded-xl text-xs bg-amber-50 focus:bg-white outline-none">
+                            <select id="termResult" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
                                 <option value="maximal">maximal result</option>
                                 <option value="submaximal">submaximal result</option>
                             </select>
                         </div>
 
-                        <div class="p-3 bg-white rounded border border-indigo-200 shadow-sm">
-                            <p class="text-[10px] font-bold text-indigo-700 mb-2 uppercase">11. AT/RCP 判定</p>
-                            <div class="flex gap-4 text-[11px] mb-2 font-semibold">
-                                <label class="flex items-center gap-1 cursor-pointer text-blue-600"><input type="radio" name="atObserved" value="yes" checked onchange="handleATToggle()"> 觀察到</label>
-                                <label class="flex items-center gap-1 cursor-pointer text-rose-600"><input type="radio" name="atObserved" value="no" onchange="handleATToggle()"> 未觀察到</label>
+                        <!-- 11. AT/RCP 判定 -->
+                        <div class="p-3.5 bg-indigo-50/40 rounded-xl border border-indigo-100">
+                            <div class="flex justify-between items-center mb-2.5">
+                                <p class="text-xs font-semibold text-indigo-900">11. AT / RCP 判定</p>
+                                <div class="flex gap-3 text-xs font-medium">
+                                    <label class="flex items-center gap-1.5 cursor-pointer text-blue-700">
+                                        <input type="radio" name="atObserved" value="yes" checked onchange="handleATToggle()" class="text-blue-600">
+                                        <span>觀察到</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer text-rose-700">
+                                        <input type="radio" name="atObserved" value="no" onchange="handleATToggle()" class="text-rose-600">
+                                        <span>未觀察到</span>
+                                    </label>
+                                </div>
                             </div>
-                            <div id="atInputs" class="grid grid-cols-2 gap-2">
-                                <input id="at_ml" type="number" step="0.1" placeholder="AT ml/kg" class="p-2 border rounded text-xs bg-slate-50">
-                                <input id="rcp_ml" type="number" step="0.1" placeholder="RCP ml/kg" class="p-2 border rounded text-xs bg-slate-50">
+                            <div id="atInputs" class="grid grid-cols-2 gap-2.5">
+                                <input id="at_ml" type="number" step="0.1" placeholder="AT (ml/kg/min)" class="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+                                <input id="rcp_ml" type="number" step="0.1" placeholder="RCP (ml/kg/min)" class="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
                             </div>
                             <div id="atNoObservedArea" class="hidden space-y-2">
-                                <select id="atNoReason" class="w-full p-2 border border-rose-200 rounded text-xs bg-rose-50 text-rose-700" onchange="toggleATNoOther()">
+                                <select id="atNoReason" class="w-full px-3 py-2 border border-rose-200 rounded-xl text-xs bg-rose-50 text-rose-800 outline-none" onchange="toggleATNoOther()">
                                     <option value="AT/RCP not reached">AT/RCP not reached</option>
                                     <option value="AT/RCP undeterminated due to uneven breathing">AT/RCP undeterminated due to uneven breathing</option>
                                     <option value="OTHER">其他 (自由填寫)</option>
                                 </select>
-                                <input id="atNoOtherText" type="text" placeholder="輸入未觀察到之原因..." class="hidden w-full p-2 border-2 border-orange-300 rounded text-xs bg-orange-50 animate-pulse">
+                                <input id="atNoOtherText" type="text" placeholder="輸入未觀察到之原因..." class="hidden w-full px-3 py-2 border border-amber-300 rounded-xl text-xs bg-amber-50 focus:bg-white outline-none">
                             </div>
                         </div>
-                    </div>
 
-                    <div class="flex flex-wrap gap-4 text-xs font-bold text-slate-600">
-                        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="check12"> 12. Delayed HR recovery</label>
-                    </div>
+                        <!-- 12. Delayed HR recovery -->
+                        <label class="flex items-center gap-2.5 cursor-pointer px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100/70 transition-colors">
+                            <input type="checkbox" id="check12" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-semibold text-slate-700">12. Delayed heart rate recovery</span>
+                        </label>
 
-                    <div class="bg-white p-3 rounded-lg border border-indigo-200">
-                        <label class="text-xs font-bold text-indigo-800 block mb-2 uppercase">13. BP Response</label>
-                        <select id="bpResponseSelect" class="w-full p-2 border rounded text-[11px] bg-slate-50 outline-indigo-500 mb-2" onchange="toggleBPOther()">
-                            <option value="">(Normal / None)</option>
-                            <option value="Hypertensive BP response: peak SBP > 250(240) mmHg, peak DBP > 115 mmHg">Hypertensive BP response (peak SBP > 240, DBP > 115)</option>
-                            <option value="exaggerated BP response: SBP > 210 mmHg(male); 190 mmHg(Female)">exaggerated BP response (SBP > 210/190)</option>
-                            <option value="Hypotensive BP response: ↓ SBP below pretest resting value or ↓ SBP 10 mmHg after increase">Hypotensive BP response</option>
-                            <option value="Inadequate BP (blunted) response: peak SBP increase < 30 mmHg">Inadequate BP (blunted) response</option>
-                            <option value="Persistent elevated BP during recovery phase was also noted: SBP一分鐘下降不到10%, 兩分鐘下降不到20%">Persistent elevated BP during recovery phase</option>
-                            <option value="OTHER">其他 (自由填寫)</option>
-                        </select>
-                        <input id="bpOtherText" type="text" placeholder="請手寫 BP 描述..." class="hidden w-full p-2 border-2 border-orange-300 rounded text-xs bg-orange-50 animate-pulse">
+                        <!-- 13. BP Response -->
+                        <div>
+                            <label class="text-xs font-semibold text-indigo-800 block mb-1.5">13. BP Response</label>
+                            <select id="bpResponseSelect" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all" onchange="toggleBPOther()">
+                                <option value="">(Normal / None)</option>
+                                <option value="Hypertensive BP response: peak SBP > 250(240) mmHg, peak DBP > 115 mmHg">Hypertensive BP response (peak SBP > 240, DBP > 115)</option>
+                                <option value="exaggerated BP response: SBP > 210 mmHg(male); 190 mmHg(Female)">exaggerated BP response (SBP > 210/190)</option>
+                                <option value="Hypotensive BP response: ↓ SBP below pretest resting value or ↓ SBP 10 mmHg after increase">Hypotensive BP response</option>
+                                <option value="Inadequate BP (blunted) response: peak SBP increase < 30 mmHg">Inadequate BP (blunted) response</option>
+                                <option value="Persistent elevated BP during recovery phase was also noted: SBP一分鐘下降不到10%, 兩分鐘下降不到20%">Persistent elevated BP during recovery phase</option>
+                                <option value="OTHER">其他 (自由填寫)</option>
+                            </select>
+                            <input id="bpOtherText" type="text" placeholder="請輸入自訂 BP 描述..." class="hidden mt-2 w-full px-3 py-2 border border-amber-300 rounded-xl text-xs bg-amber-50 focus:bg-white outline-none">
+                        </div>
                     </div>
-
                 </section>
 
-                <section class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-4">
-                    <h2 class="text-sm font-bold text-emerald-800 border-b border-emerald-200 pb-1 text-center uppercase tracking-widest">C: Conclusion & Suggestion</h2>
-                    
-                    <div class="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm">
-                        <p class="text-xs font-bold text-emerald-700 mb-2 uppercase border-b pb-1">Conclusion (Select One)</p>
-                        <div class="space-y-2 text-xs">
-                            <label class="flex items-start gap-2 cursor-pointer p-1 hover:bg-slate-50 rounded">
-                                <input type="radio" name="conclMain" value="abnormal" checked class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
-                                <span class="text-slate-700">Abnormal (Auto FAI Severity)</span>
-                            </label>
-                            <label class="flex items-start gap-2 cursor-pointer p-1 hover:bg-slate-50 rounded">
-                                <input type="radio" name="conclMain" value="normal" class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
-                                <span class="text-slate-700">Essentially normal</span>
-                            </label>
-                            <label class="flex items-start gap-2 cursor-pointer p-1 hover:bg-slate-50 rounded">
-                                <input type="radio" name="conclMain" value="inconclusive" class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
-                                <span class="text-slate-700">Inconclusive</span>
-                            </label>
-                        </div>
-
-                        <div class="mt-3 pt-2 border-t border-slate-100">
-                            <label class="flex items-center gap-2 cursor-pointer mb-2">
-                                <input type="checkbox" id="conclCompareCheck" onchange="document.getElementById('compareOptions').classList.toggle('hidden')">
-                                <span class="text-xs font-bold text-slate-500">Comparison (Not 1st time)</span>
-                            </label>
-                            <div id="compareOptions" class="hidden grid grid-cols-2 gap-2">
-                                <select id="compareStatus" class="p-1 border rounded text-[11px] bg-slate-50">
-                                    <option value="Improved">Improved</option>
-                                    <option value="Stationary">Stationary</option>
-                                    <option value="Deteriorated">Deteriorated</option>
-                                </select>
-                                <input type="date" id="compareDate" class="p-1 border rounded text-[11px] bg-slate-50">
-                            </div>
-                        </div>
+                <!-- C: Conclusion & Suggestion -->
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-slate-50 border-b border-slate-100 flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <h2 class="text-sm font-bold text-slate-800 tracking-wide">C. Conclusion & Suggestion</h2>
                     </div>
+                    <div class="p-5 space-y-4">
+                        <!-- Conclusion -->
+                        <div class="space-y-2">
+                            <p class="text-xs font-semibold text-emerald-800">Conclusion (Select One)</p>
+                            <div class="grid grid-cols-1 gap-1.5 text-xs">
+                                <label class="flex items-center gap-2.5 cursor-pointer px-3 py-2 rounded-xl border border-slate-200/80 hover:bg-emerald-50/40 transition-colors">
+                                    <input type="radio" name="conclMain" value="abnormal" checked class="text-emerald-600 focus:ring-emerald-500">
+                                    <span>Abnormal (Auto FAI Severity)</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer px-3 py-2 rounded-xl border border-slate-200/80 hover:bg-emerald-50/40 transition-colors">
+                                    <input type="radio" name="conclMain" value="normal" class="text-emerald-600 focus:ring-emerald-500">
+                                    <span>Essentially normal</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer px-3 py-2 rounded-xl border border-slate-200/80 hover:bg-emerald-50/40 transition-colors">
+                                    <input type="radio" name="conclMain" value="inconclusive" class="text-emerald-600 focus:ring-emerald-500">
+                                    <span>Inconclusive</span>
+                                </label>
+                            </div>
 
-                    <div class="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm">
-                        <p class="text-xs font-bold text-emerald-700 mb-2 uppercase border-b pb-1">Suggestion</p>
-                        
-                        <div class="mb-3">
-                            <label class="flex items-center gap-2 cursor-pointer mb-1">
-                                <input type="checkbox" id="sugg1Check" onchange="document.getElementById('sugg1Options').classList.toggle('hidden')">
-                                <span class="text-xs font-bold text-slate-700">1. Continue Phase II CPT</span>
-                            </label>
-                            <div id="sugg1Options" class="hidden pl-5 grid grid-cols-2 gap-y-1 gap-x-1 mt-1">
-                                <label class="flex items-center gap-1 cursor-pointer p-1 bg-slate-50 rounded border border-slate-100">
-                                    <input type="checkbox" name="cptType" value="RPE guided intensity" class="rounded text-emerald-600">
-                                    <span class="text-[10px]">RPE guided intensity</span>
+                            <div class="pt-2">
+                                <label class="flex items-center gap-2 cursor-pointer mb-2">
+                                    <input type="checkbox" id="conclCompareCheck" onchange="document.getElementById('compareOptions').classList.toggle('hidden')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-xs font-semibold text-slate-600">Comparison (Not 1st time)</span>
                                 </label>
-                                <label class="flex items-center gap-1 cursor-pointer p-1 bg-slate-50 rounded border border-slate-100">
-                                    <input type="checkbox" name="cptType" value="breathing retraining" class="rounded text-emerald-600">
-                                    <span class="text-[10px]">Breathing retraining</span>
-                                </label>
-                                <label class="flex items-center gap-1 cursor-pointer p-1 bg-slate-50 rounded border border-slate-100">
-                                    <input type="checkbox" name="cptType" value="resistance training" class="rounded text-emerald-600">
-                                    <span class="text-[10px]">Resistance training</span>
-                                </label>
-                                <label class="flex items-center gap-1 cursor-pointer p-1 bg-slate-50 rounded border border-slate-100">
-                                    <input type="checkbox" name="cptType" value="endurance training" class="rounded text-emerald-600">
-                                    <span class="text-[10px]">Endurance training</span>
-                                </label>
+                                <div id="compareOptions" class="hidden grid grid-cols-2 gap-2 pl-5">
+                                    <select id="compareStatus" class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-slate-50 outline-none">
+                                        <option value="Improved">Improved</option>
+                                        <option value="Stationary">Stationary</option>
+                                        <option value="Deteriorated">Deteriorated</option>
+                                    </select>
+                                    <input type="date" id="compareDate" class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-slate-50 outline-none">
+                                </div>
                             </div>
                         </div>
 
-                        <div class="mb-3">
+                        <!-- Suggestion -->
+                        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                            <p class="text-xs font-semibold text-emerald-800">Suggestion</p>
+
+                            <div>
+                                <label class="flex items-center gap-2 cursor-pointer mb-1.5">
+                                    <input type="checkbox" id="sugg1Check" onchange="document.getElementById('sugg1Options').classList.toggle('hidden')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-xs font-semibold text-slate-700">1. Continue Phase II CPT</span>
+                                </label>
+                                <div id="sugg1Options" class="hidden pl-5 grid grid-cols-2 gap-1.5 mt-1">
+                                    <label class="flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 bg-slate-50 rounded-lg border border-slate-200/70 text-[11px]">
+                                        <input type="checkbox" name="cptType" value="RPE guided intensity" class="rounded text-emerald-600">
+                                        <span>RPE guided intensity</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 bg-slate-50 rounded-lg border border-slate-200/70 text-[11px]">
+                                        <input type="checkbox" name="cptType" value="breathing retraining" class="rounded text-emerald-600">
+                                        <span>Breathing retraining</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 bg-slate-50 rounded-lg border border-slate-200/70 text-[11px]">
+                                        <input type="checkbox" name="cptType" value="resistance training" class="rounded text-emerald-600">
+                                        <span>Resistance training</span>
+                                    </label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 bg-slate-50 rounded-lg border border-slate-200/70 text-[11px]">
+                                        <input type="checkbox" name="cptType" value="endurance training" class="rounded text-emerald-600">
+                                        <span>Endurance training</span>
+                                    </label>
+                                </div>
+                            </div>
+
                             <label class="flex items-start gap-2 cursor-pointer">
-                                <input type="checkbox" id="sugg2Check">
+                                <input type="checkbox" id="sugg2Check" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
                                 <div class="flex flex-col">
-                                    <span class="text-xs text-slate-700 font-bold">2. Drug modification</span>
-                                    <span class="text-[10px] font-normal text-slate-400 leading-tight bg-slate-50 p-1 rounded mt-1 border border-slate-100">
-                                        (Hints: VE/CO2 slope<34 不像是 heart failure, 但是血壓被抑制 (inadequate BP response) 或心跳被抑制 (chronotropic incompetence))
+                                    <span class="text-xs text-slate-700 font-semibold">2. Drug modification</span>
+                                    <span class="text-[11px] text-slate-500 leading-snug bg-slate-50 px-2.5 py-1.5 rounded-lg mt-1 border border-slate-200/70">
+                                        Hint: VE/VCO2 slope &lt; 34 不像是 heart failure，但若血壓被抑制 (inadequate BP response) 或心跳被抑制 (CI) 可考量調藥。
                                     </span>
                                 </div>
                             </label>
-                        </div>
 
-                        <div>
-                            <label class="flex items-start gap-2 cursor-pointer">
-                                <input type="checkbox" id="sugg3Check">
-                                <span class="text-xs text-slate-700 font-bold">3. Try phase III CPT and follow-up 3 months later</span>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="sugg3Check" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-xs text-slate-700 font-semibold">3. Try phase III CPT and follow-up 3 months later</span>
                             </label>
                         </div>
-
                     </div>
                 </section>
 
-                <button onclick="generateReport()" class="w-full bg-slate-900 text-white font-black py-4 rounded-xl shadow-xl hover:bg-black transition-all uppercase tracking-[0.2em] active:scale-95 sticky bottom-0 z-10">
-                    Generate Integrated Report
-                </button>
-                <div class="h-4"></div>
-            </div>
-
-            <div class="lg:col-span-7">
-                <div class="sticky top-6">
-                    <div class="flex justify-between items-center mb-2 px-2">
-                        <h2 class="font-bold text-slate-500 text-xs tracking-[0.3em] uppercase">CLINICAL FINAL REPORT</h2>
-                        <button onclick="copyToClipboard()" class="bg-indigo-600 text-white px-10 py-2 rounded-full text-xs font-bold hover:bg-indigo-700 shadow-lg transition-transform hover:scale-105 active:scale-95">COPY REPORT</button>
-                    </div>
-                    <textarea id="reportText" class="w-full h-[880px] p-8 text-[13.5px] font-mono border-2 border-slate-300 rounded-3xl bg-white leading-relaxed shadow-inner outline-none focus:border-indigo-400" readonly></textarea>
+                <!-- 底部懸浮生成按鈕 -->
+                <div class="sticky bottom-0 pt-2 pb-1 bg-gradient-to-t from-slate-100 via-slate-100/95 to-transparent">
+                    <button onclick="generateReport()" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-indigo-500/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2 tracking-wide">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Generate Integrated Report
+                    </button>
                 </div>
             </div>
+
+            <!-- 右側：報告預覽與複製區 -->
+            <div class="lg:col-span-7">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden lg:sticky lg:top-[88px]">
+                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200/80 flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <h2 class="font-bold text-slate-600 text-xs tracking-[0.2em] uppercase">Clinical Final Report</h2>
+                        </div>
+                        <button id="copyBtn" onclick="copyToClipboard()" class="bg-slate-900 hover:bg-indigo-600 text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 active:scale-95">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>Copy Report</span>
+                        </button>
+                    </div>
+                    <div class="p-4 sm:p-5 bg-slate-50/40">
+                        <textarea id="reportText" placeholder="填寫左側數值後，點擊「Generate Integrated Report」即可產生完整報告..." class="w-full h-[680px] lg:h-[calc(100vh-215px)] p-6 text-[13.5px] font-mono-report border border-slate-200 rounded-xl bg-white leading-relaxed text-slate-800 shadow-inner outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/10 resize-none" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+
         </div>
-    </div>
+    </main>
 
     <script>
-        // --- 輔助函式區域 ---
         function handleATToggle() {
             const isObserved = document.querySelector('input[name="atObserved"]:checked').value === 'yes';
             document.getElementById('atInputs').style.display = isObserved ? 'grid' : 'none';
@@ -280,26 +418,22 @@
 
         function toggleATNoOther() {
             const status = document.getElementById('atNoReason').value;
-            const otherInput = document.getElementById('atNoOtherText');
-            otherInput.classList.toggle('hidden', status !== 'OTHER');
+            document.getElementById('atNoOtherText').classList.toggle('hidden', status !== 'OTHER');
         }
 
         function toggleEKGOther() {
             const status = document.getElementById('ekgStatus').value;
-            const otherInput = document.getElementById('ekgOtherText');
-            otherInput.classList.toggle('hidden', status !== 'OTHER');
+            document.getElementById('ekgOtherText').classList.toggle('hidden', status !== 'OTHER');
         }
 
         function toggleBPOther() {
             const status = document.getElementById('bpResponseSelect').value;
-            const otherInput = document.getElementById('bpOtherText');
-            otherInput.classList.toggle('hidden', status !== 'OTHER');
+            document.getElementById('bpOtherText').classList.toggle('hidden', status !== 'OTHER');
         }
 
         function toggleTermOther() {
             const checkBox = document.querySelector('input[name="termReason"][value="OTHER"]');
-            const otherInput = document.getElementById('termOtherText');
-            otherInput.classList.toggle('hidden', !checkBox.checked);
+            document.getElementById('termOtherText').classList.toggle('hidden', !checkBox.checked);
         }
 
         function getFAISeverity(faiValue) {
@@ -310,9 +444,7 @@
             return "extremely";
         }
 
-        // --- 主生成函式 ---
         function generateReport() {
-            // 1. 取得基礎數值
             const pftStatus = document.getElementById('pftStatus').value;
             const fevfvc = document.getElementById('fevfvc').value || "__";
             const fvc_pred = document.getElementById('fvc_pred').value || "__";
@@ -321,7 +453,7 @@
             const peakHR = parseFloat(document.getElementById('peakHR').value) || 0;
             const peakVO2_ml = parseFloat(document.getElementById('peakVO2_ml').value) || 0;
             const peakVO2_L = parseFloat(document.getElementById('peakVO2_L').value) || 0;
-            const predVO2_L = parseFloat(document.getElementById('predVO2_L').value) || 1; 
+            const predVO2_L = parseFloat(document.getElementById('predVO2_L').value) || 1;
             const veMax = parseFloat(document.getElementById('veMax').value) || 0;
             const fev1 = parseFloat(document.getElementById('fev1').value) || 1;
             const oues = document.getElementById('oues').value || "__";
@@ -329,18 +461,16 @@
             const o2p = document.getElementById('o2p').value || "__";
             const predO2p = parseFloat(document.getElementById('predO2p').value) || 1;
 
-            // 2. 數值計算
             let ciDisplay = "____";
-            if(age && restHR && peakHR) {
+            if (age && restHR && peakHR) {
                 const ciValue = (peakHR - restHR) / ((220 - age) - restHR);
                 ciDisplay = ciValue.toFixed(2);
             }
             const pPeakHR = age ? (peakHR * 100 / (220 - age)).toFixed(1) : "____";
             const peakMETs = peakVO2_ml ? (peakVO2_ml / 3.5).toFixed(1) : "____";
             const pPeakVO2 = (peakVO2_L * 100 / predVO2_L).toFixed(1);
-            
-            // FAI 計算
-            const faiVal = (100 - (peakVO2_L / predVO2_L * 100)); // 這是 % FAI
+
+            const faiVal = (100 - (peakVO2_L / predVO2_L * 100));
             const faiDisplay = faiVal.toFixed(1);
             const faiSeverity = getFAISeverity(faiVal);
 
@@ -348,27 +478,23 @@
             const br = (1 - di).toFixed(2);
             const pO2p = o2p !== "__" ? (parseFloat(o2p) * 100 / predO2p).toFixed(1) : "____";
 
-            // 3. 文字邏輯處理 (EKG, AT, etc.)
             const ekgSel = document.getElementById('ekgStatus').value;
             const ekgFinal = ekgSel === 'OTHER' ? document.getElementById('ekgOtherText').value : ekgSel;
 
-            // Termination Reason Logic (Updated V14)
             const reasons = Array.from(document.querySelectorAll('input[name="termReason"]:checked')).map(el => {
                 if (el.value === 'OTHER') {
                     return document.getElementById('termOtherText').value;
                 }
                 return el.value;
-            }).filter(val => val !== ""); // filter out empty strings
+            }).filter(val => val !== "");
             const termReasonText = reasons.length > 0 ? reasons.join(", ") : "____";
 
-            // Point 6 Logic
             const hrResponseSel = document.getElementById('hrResponseSelect').value;
             let line6 = "";
             if (hrResponseSel !== "") {
                 line6 = `- ${hrResponseSel}; CI=${ciDisplay} (nl<0.8, if on BB<0.6)\n`;
             }
 
-            // AT Logic
             const isAtObserved = document.querySelector('input[name="atObserved"]:checked').value === 'yes';
             let atLine = "";
             if (isAtObserved) {
@@ -384,8 +510,7 @@
             }
 
             const line12 = document.getElementById('check12').checked ? `- Delayed heart rate recovery was observed\n` : "";
-            
-            // BP Response Logic (Updated V14)
+
             const bpSel = document.getElementById('bpResponseSelect').value;
             let line13 = "";
             if (bpSel === 'OTHER') {
@@ -395,10 +520,9 @@
                 line13 = `- ${bpSel}\n`;
             }
 
-            // 4. Conclusion 區塊生成
             let conclusionText = "";
             const conclType = document.querySelector('input[name="conclMain"]:checked').value;
-            
+
             if (conclType === 'abnormal') {
                 conclusionText += `- Abnormal exercise testing with ${faiSeverity} FAI; the cause was due to decreased cardiac and pulmonary capacity;`;
             } else if (conclType === 'normal') {
@@ -409,34 +533,26 @@
 
             if (document.getElementById('conclCompareCheck').checked) {
                 const status = document.getElementById('compareStatus').value;
-                const date = document.getElementById('compareDate').value.replace(/-/g, '/'); // 格式化日期 YYYY/MM/DD
+                const date = document.getElementById('compareDate').value.replace(/-/g, '/');
                 conclusionText += `\n- ${status} compared to previous exam on ${date || "YYYY/MM/DD"}`;
             }
 
-            // 5. Suggestion 區塊生成
             let suggestionLines = [];
-            
-            // Suggestion 1 (Phase II)
             if (document.getElementById('sugg1Check').checked) {
                 const cptTypes = Array.from(document.querySelectorAll('input[name="cptType"]:checked')).map(el => el.value);
                 const cptString = cptTypes.length > 0 ? cptTypes.join(", ") : "____";
                 suggestionLines.push(`- continue phase II CPT with ${cptString}`);
             }
-
-            // Suggestion 2 (Drug mod)
             if (document.getElementById('sugg2Check').checked) {
                 suggestionLines.push(`- Drug modification`);
             }
-
-            // Suggestion 3 (Phase III)
             if (document.getElementById('sugg3Check').checked) {
                 suggestionLines.push(`- Try phase III CPT and follow-up 3 months later`);
             }
-            
+
             const suggestionText = suggestionLines.length > 0 ? `\n\nSuggestion:\n${suggestionLines.join('\n')}` : "";
 
-            // 6. 最終報告組合
-            const report = 
+            const report =
 `A: pulmonary function test: ${pftStatus}
 - FEV1/FVC=${fevfvc}%
 - FVC:${fvc_pred}% predicted value
@@ -463,9 +579,38 @@ ${conclusionText}${suggestionText}`;
         function copyToClipboard() {
             const copyText = document.getElementById("reportText");
             if (!copyText.value) return;
-            copyText.select();
-            document.execCommand("copy");
-            alert("完整報告內容已複製！");
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                const btn = document.getElementById("copyBtn");
+                const originalHTML = btn.innerHTML;
+                btn.classList.remove("bg-slate-900", "hover:bg-indigo-600");
+                btn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+                btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg><span>Copied!</span>`;
+                setTimeout(() => {
+                    btn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+                    btn.classList.add("bg-slate-900", "hover:bg-indigo-600");
+                    btn.innerHTML = originalHTML;
+                }, 1800);
+            });
+        }
+
+        function resetForm() {
+            document.querySelectorAll('input[type="number"], input[type="text"], input[type="date"]').forEach(el => el.value = '');
+            document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+            document.getElementById('pftStatus').selectedIndex = 0;
+            document.getElementById('ekgStatus').selectedIndex = 0;
+            document.getElementById('hrResponseSelect').selectedIndex = 0;
+            document.getElementById('termResult').selectedIndex = 0;
+            document.getElementById('bpResponseSelect').selectedIndex = 0;
+            document.getElementById('atNoReason').selectedIndex = 0;
+            document.querySelector('input[name="atObserved"][value="yes"]').checked = true;
+            document.querySelector('input[name="conclMain"][value="abnormal"]').checked = true;
+            handleATToggle();
+            toggleEKGOther();
+            toggleBPOther();
+            toggleTermOther();
+            document.getElementById('compareOptions').classList.add('hidden');
+            document.getElementById('sugg1Options').classList.add('hidden');
+            document.getElementById('reportText').value = '';
         }
     </script>
 </body>
