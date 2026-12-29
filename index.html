@@ -410,9 +410,9 @@ input.suspect{border-color:#9a5b00;background:#fdf6e9}
                 spo2Line,
                 document.getElementById('check12').checked ? "- Delayed heart rate recovery was observed" : null,
                 bpReasons.length > 0 ? `- ${bpReasons.join("; ")} ${bpReasons.length === 1 ? "was observed" : "were observed"}` : null,
-                `- Exercise was terminated due to ${termReasonText}, ${document.getElementById('termResult').value} result`,
+                hrResponses.length > 0 ? `- ${hrResponses.join("; ")}; CI=${ciDisplay}` : null,
                 `- EKG: ${ekgFinal || "____"}`,
-                hrResponses.length > 0 ? `- ${hrResponses.join("; ")}; CI=${ciDisplay}` : null
+                `- Exercise was terminated due to ${termReasonText}, ${document.getElementById('termResult').value} result`
             ].filter(Boolean).join('\n');
 
             const report = `A: pulmonary function test: ${pftStatus}
